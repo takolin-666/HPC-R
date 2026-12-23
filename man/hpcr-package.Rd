@@ -9,7 +9,7 @@
 Typical session:
 \preformatted{
 library(hpcr)
-hpc_config(user = "davidjan", account = "def-michelof")  # once
+hpc_config(user = "your_username", account = "def-yourgroup")  # once
 hpc_connect()                      # Duo on the phone
 hpc_upload("C:/my/project")        # send a folder
 hpc_submit("sbatch job.sh", dir = "~/hpcr/project")

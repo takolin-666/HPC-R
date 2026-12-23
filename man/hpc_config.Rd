@@ -23,7 +23,7 @@ hpc_config(
 \item{keyfile}{Private SSH key on this computer. Its public part (.pub)
 must be registered in CCDB.}
 
-\item{account}{Slurm account, for example "def-michelof".}
+\item{account}{Slurm account, for example "def-yourgroup".}
 
 \item{email}{Address for the end-of-job emails (optional).}
 

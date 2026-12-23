@@ -10,12 +10,14 @@ Version 0.1.0 (23.12.2026), en test. Auteur : David Jan (Université de Fribourg
 
 1. Un compte de l'Alliance (CCDB) et Duo activé sur votre téléphone.
 2. Une clé SSH sur votre ordinateur, avec sa partie publique (`id_ed25519.pub`) inscrite dans CCDB. Une clé par ordinateur.
-3. Dans R :
+3. Dans R (une seule fois) :
 
 ```r
-install.packages("ssh")
-install.packages("C:/chemin/vers/hpcr_0.1.0.tar.gz", repos = NULL, type = "source")
+install.packages("remotes")
+remotes::install_github("takolin-666/HPC-R")
 ```
+
+Sous Windows, un avertissement sur Rtools peut s'afficher : il est sans importance, hpcr ne contient pas de code à compiler.
 
 ## Utilisation
 
@@ -76,4 +78,4 @@ hpc_download(
 
 ## English
 
-Install `ssh` from CRAN, then this package from its `.tar.gz` file (see above). Set up once with `hpc_config(user, host, account, email)`, then `hpc_connect()` (approve Duo on your phone), `hpc_upload()`, `hpc_submit()`, `hpc_status()` or `hpc_wait()`, `hpc_download()` and `hpc_disconnect()`. Messages follow the language of the R session, or `hpc_language("en")`. A connection idle for more than 15 minutes is reopened rather than reused, because a dead connection can crash RStudio.
+Install with `remotes::install_github("takolin-666/HPC-R")`. Set up once with `hpc_config(user, host, account, email)`, then `hpc_connect()` (approve Duo on your phone), `hpc_upload()`, `hpc_submit()`, `hpc_status()` or `hpc_wait()`, `hpc_download()` and `hpc_disconnect()`. Messages follow the language of the R session, or `hpc_language("en")`. A connection idle for more than 15 minutes is reopened rather than reused, because a dead connection can crash RStudio.

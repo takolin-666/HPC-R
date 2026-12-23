@@ -33,7 +33,7 @@
 #' @param host Cluster address, for example "fir.alliancecan.ca".
 #' @param keyfile Private SSH key on this computer. Its public part (.pub)
 #'   must be registered in CCDB.
-#' @param account Slurm account, for example "def-michelof".
+#' @param account Slurm account, for example "def-yourgroup".
 #' @param email Address for the end-of-job emails (optional).
 #' @param modules Modules loaded before each command on the cluster.
 #' @param remote_root Folder on the cluster where projects are sent.
