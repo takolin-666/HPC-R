@@ -1,0 +1,172 @@
+# One call: send a project, run it, wait, bring the results back ---------
+
+.runs_file <- function() {
+  file.path(tools::R_user_dir("hpcr", "config"), "runs.rds")
+}
+
+.save_run <- function(run) {
+  runs <- if (file.exists(.runs_file())) readRDS(.runs_file()) else list()
+  runs[[length(runs) + 1]] <- run
+  saveRDS(runs, .runs_file())
+}
+
+# The Slurm job script written for a plain R script
+.job_script <- function(script, name, time, mem, cpus, modules) {
+  c(
+    "#!/bin/bash",
+    paste0("#SBATCH --job-name=", name),
+    paste0("#SBATCH --time=", time),
+    paste0("#SBATCH --mem=", mem),
+    paste0("#SBATCH --cpus-per-task=", cpus),
+    "#SBATCH --output=hpcr_%j.log",
+    if (length(modules) > 0) {
+      paste("module load", paste(modules, collapse = " "))
+    },
+    "export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK",
+    paste("Rscript --vanilla", .shq(script))
+  )
+}
+
+# Installs on the cluster the R packages that are missing there.
+# Login nodes have Internet access, compute nodes do not.
+.install_remote_packages <- function(packages) {
+  if (length(packages) == 0) return(invisible(TRUE))
+  .say("packages", paste(packages, collapse = ", "))
+  code <- paste0(
+    "p <- c(", paste(.shq(packages), collapse = ", "), "); ",
+    "lib <- Sys.getenv('R_LIBS_USER'); ",
+    "dir.create(lib, recursive = TRUE, showWarnings = FALSE); ",
+    "m <- p[!vapply(p, requireNamespace, logical(1), quietly = TRUE)]; ",
+    "if (length(m)) install.packages(m, lib = lib, ",
+    "repos = 'https://cloud.r-project.org'); ",
+    "cat('OK', length(m), '\\n')"
+  )
+  res <- hpc_run(paste("Rscript -e", .shq(code)), echo = FALSE)
+  if (res$status != 0) {
+    message(res$stderr)
+    stop(.msg("packages_failed"), call. = FALSE)
+  }
+  invisible(TRUE)
+}
+
+#' Run an R project on the cluster, from start to finish
+#'
+#' Sends the project folder, starts the work with Slurm, waits for the
+#' end, then brings the results back into the project folder. Each launch
+#' gets its own dated folder on the cluster, so nothing is overwritten.
+#'
+#' @param project Project folder on this computer (scripts and data).
+#' @param script Main R script of the project, run with Rscript on the
+#'   cluster, from the project folder. Use relative paths in it.
+#' @param results Folder, inside the project, where the script writes its
+#'   results. It is brought back at the end.
+#' @param time Maximum duration, "hours:minutes:seconds" (up to 7 days on
+#'   Fir, Nibi and Rorqual: "7-00:00:00").
+#' @param memory Memory, for example "4G".
+#' @param cores Number of processor cores for the script.
+#' @param packages R packages the script needs. Missing ones are
+#'   installed on the cluster first.
+#' @param command Instead of script: your own submission command, for
+#'   example "bash submit_slurm.sh run_pilot20 20" (it must call sbatch).
+#' @param upload Send the project folder. FALSE if it is already there.
+#' @param remote Project folder on the cluster, when upload = FALSE.
+#' @param wait Wait for the end and bring the results back.
+#' @param name Short name of the work (letters, digits, - and _).
+#' @return A list describing the run (folders and job numbers),
+#'   invisibly.
+#' @export
+hpc_launch <- function(project,
+                       script = NULL,
+                       results = "resultats",
+                       time = "01:00:00",
+                       memory = "4G",
+                       cores = 1,
+                       packages = character(),
+                       command = NULL,
+                       upload = TRUE,
+                       remote = NULL,
+                       wait = TRUE,
+                       name = NULL) {
+  cfg <- .get_config()
+  if (is.null(script) && is.null(command)) {
+    stop(.msg("need_script"), call. = FALSE)
+  }
+  if (is.null(name)) name <- gsub("[^A-Za-z0-9_-]", "_", basename(project))
+  stamp <- format(Sys.time(), "%Y%m%d_%H%M%S")
+
+  # 1. The project on the cluster, in a dated folder
+  if (upload) {
+    if (!dir.exists(project)) stop(.msg("no_local", project), call. = FALSE)
+    if (!is.null(script) && !file.exists(file.path(project, script))) {
+      stop(.msg("no_script", script, project), call. = FALSE)
+    }
+    run_dir <- paste0(cfg$remote_root, "/", name, "_", stamp)
+    hpc_run(paste("mkdir -p", .rpath(run_dir)), modules = FALSE, echo = FALSE)
+    # Everything in the project, except results brought back earlier
+    items <- list.files(project, full.names = TRUE, no.. = TRUE)
+    items <- items[!grepl("^hpc_[0-9]{8}_[0-9]{6}$", basename(items))]
+    hpc_upload(items, run_dir)
+  } else {
+    if (is.null(remote)) stop(.msg("need_remote"), call. = FALSE)
+    run_dir <- remote
+  }
+  .say("run_dir", run_dir)
+
+  # 2. R packages needed on the cluster
+  .install_remote_packages(packages)
+
+  # 3. Submission
+  if (is.null(command)) {
+    job <- .job_script(script, name, time, memory, cores, cfg$modules)
+    hpc_run(
+      paste0("printf '%s\\n' ", paste(.shq(job), collapse = " "),
+             " > hpcr_job.sh"),
+      dir = run_dir, modules = FALSE, echo = FALSE
+    )
+    command <- "sbatch hpcr_job.sh"
+  }
+  jobs <- hpc_submit(command, dir = run_dir)
+  run <- list(
+    name = name, started = stamp, host = cfg$host, remote = run_dir,
+    project = normalizePath(project, winslash = "/", mustWork = FALSE),
+    results = results, jobs = jobs
+  )
+  .save_run(run)
+  if (length(jobs) == 0 || !wait) {
+    .say("later", run_dir)
+    return(invisible(run))
+  }
+
+  # 4. Wait, then bring the results back
+  hpc_wait(jobs, every = 30)
+  run$local <- hpc_results(run)
+  invisible(run)
+}
+
+#' Bring back the results of a launch
+#'
+#' Useful after closing R while the work was running: hpc_results() brings
+#' back the results of the last launch.
+#'
+#' @param run A launch, as returned by hpc_launch(). By default, the last
+#'   one made on this computer.
+#' @return The local folder of the results, invisibly.
+#' @export
+hpc_results <- function(run = NULL) {
+  if (is.null(run)) {
+    if (!file.exists(.runs_file())) stop(.msg("no_run"), call. = FALSE)
+    runs <- readRDS(.runs_file())
+    run <- runs[[length(runs)]]
+  }
+  dest <- file.path(run$project, paste0("hpc_", run$started))
+  for (what in c(run$results, "hpcr_*.log")) {
+    found <- hpc_run(
+      paste("ls -d", what, "2> /dev/null"),
+      dir = run$remote, modules = FALSE, echo = FALSE
+    )$stdout
+    for (f in strsplit(found, "\n", fixed = TRUE)[[1]]) {
+      if (nzchar(f)) hpc_download(paste0(run$remote, "/", f), dest)
+    }
+  }
+  invisible(dest)
+}

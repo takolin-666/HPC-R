@@ -79,3 +79,20 @@ test_that("the default key is in the user folder, not in Documents", {
     expect_false(grepl("Documents", key))
   }
 })
+
+test_that("the job script for a plain R script is complete", {
+  job <- hpcr:::.job_script("mon analyse.R", "proj", "02:00:00", "8G", 4,
+                            c("StdEnv/2023", "r/4.5.0"))
+  expect_equal(job[1], "#!/bin/bash")
+  expect_true("#SBATCH --time=02:00:00" %in% job)
+  expect_true("#SBATCH --mem=8G" %in% job)
+  expect_true("#SBATCH --cpus-per-task=4" %in% job)
+  expect_true("module load StdEnv/2023 r/4.5.0" %in% job)
+  expect_equal(job[length(job)], "Rscript --vanilla 'mon analyse.R'")
+})
+
+test_that("the template script ships with the package and parses", {
+  f <- system.file("modeles", "lancer_sur_hpc.R", package = "hpcr")
+  expect_true(file.exists(f))
+  expect_silent(parse(f, encoding = "UTF-8"))
+})

@@ -4,7 +4,7 @@ Faire tourner du R sur un superordinateur de l'Alliance (Fir, Nibi, Rorqual) san
 
 *Run R work on an Alliance cluster (Fir, Nibi, Rorqual) without leaving RStudio: SSH key and Duo login, upload, Slurm submission, monitoring and download. English below.*
 
-Version 0.1.1 (23.12.2026), en test. Auteur : David Jan (Université de Fribourg). Licence : CC BY-NC 4.0.
+Version 0.2.0 (23.12.2026), en test. Auteur : David Jan (Université de Fribourg). Licence : CC BY-NC 4.0.
 
 ## Avant de commencer (une seule fois)
 
@@ -19,7 +19,17 @@ remotes::install_github("takolin-666/HPC-R")
 
 Sous Windows, un avertissement sur Rtools peut s'afficher : il est sans importance, hpcr ne contient pas de code à compiler.
 
-## Utilisation
+## Utilisation : le plus simple
+
+```r
+hpcr::hpc_template()
+```
+
+Un script modèle s'ouvre dans RStudio. Remplissez l'encadré **VOS RÉGLAGES** en haut (identifiant, compte, dossier du projet, script R principal, durée, mémoire, paquets), puis **Ctrl+A** et **Ctrl+Entrée**. Le projet est envoyé dans un dossier daté sur la grappe, lancé, attendu, et les résultats reviennent dans le projet (`hpc_AAAAMMJJ_HHMMSS`). Si vous fermez R pendant le calcul : `library(hpcr)` puis `hpc_results()`.
+
+Votre script R n'a besoin d'aucune modification, à une condition : utiliser des chemins relatifs au dossier du projet (`"donnees/fichier.csv"`) et écrire ses résultats dans un dossier (par défaut `resultats`).
+
+## Utilisation : fonction par fonction
 
 ```r
 library(hpcr)
@@ -32,22 +42,17 @@ hpc_config(
   email = "vous@universite.ch"
 )
 
-# Connexion : acceptez la notification Duo sur votre téléphone
+# Tout en une fois
+hpc_launch("C:/mes/projets/etude", script = "analyse.R",
+           time = "12:00:00", memory = "8G", packages = c("mirt"))
+
+# Ou pas à pas
 hpc_connect()
-
-# Envoyer un dossier (il arrive dans ~/hpcr/ sur la grappe)
 hpc_upload("C:/mes/projets/etude")
-
-# Lancer le calcul
 hpc_submit("sbatch calcul.sh", dir = "~/hpcr/etude")
-
-# Suivre, ou attendre la fin (un courriel arrive aussi à la fin)
 hpc_status()
 hpc_wait()
-
-# Récupérer les résultats
 hpc_download("~/hpcr/etude/resultats", "C:/mes/projets/etude")
-
 hpc_disconnect()
 ```
 
@@ -78,4 +83,4 @@ hpc_download(
 
 ## English
 
-Install with `remotes::install_github("takolin-666/HPC-R")`. Set up once with `hpc_config(user, host, account, email)`, then `hpc_connect()` (approve Duo on your phone), `hpc_upload()`, `hpc_submit()`, `hpc_status()` or `hpc_wait()`, `hpc_download()` and `hpc_disconnect()`. Messages follow the language of the R session, or `hpc_language("en")`. A connection idle for more than 15 minutes is reopened rather than reused, because a dead connection can crash RStudio.
+Install with `remotes::install_github("takolin-666/HPC-R")`. The easiest way: `hpcr::hpc_template()` opens a template script: fill in its settings box, then run it all (`hpc_launch()` sends, runs, waits and brings the results back). Set up once with `hpc_config(user, host, account, email)`, then `hpc_connect()` (approve Duo on your phone), `hpc_upload()`, `hpc_submit()`, `hpc_status()` or `hpc_wait()`, `hpc_download()` and `hpc_disconnect()`. Messages follow the language of the R session, or `hpc_language("en")`. A connection idle for more than 15 minutes is reopened rather than reused, because a dead connection can crash RStudio.

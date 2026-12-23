@@ -107,6 +107,42 @@
     fr = "La copie de %s vers cet ordinateur a \u00e9chou\u00e9.",
     en = "Copying %s to this computer failed."
   ),
+  packages = c(
+    fr = "V\u00e9rification des paquets R sur la grappe : %s",
+    en = "Checking R packages on the cluster: %s"
+  ),
+  packages_failed = c(
+    fr = "L'installation des paquets R sur la grappe a \u00e9chou\u00e9 (voir ci-dessus).",
+    en = "Installing the R packages on the cluster failed (see above)."
+  ),
+  need_script = c(
+    fr = "Indiquez le script R \u00e0 lancer (script = \"analyse.R\") ou une commande (command = ...).",
+    en = "Give the R script to run (script = \"analysis.R\") or a command (command = ...)."
+  ),
+  no_script = c(
+    fr = "Le script %s est introuvable dans %s",
+    en = "Script %s not found in %s"
+  ),
+  need_remote = c(
+    fr = "Avec upload = FALSE, indiquez le dossier du projet sur la grappe (remote = ...).",
+    en = "With upload = FALSE, give the project folder on the cluster (remote = ...)."
+  ),
+  run_dir = c(
+    fr = "Dossier du calcul sur la grappe : %s",
+    en = "Folder of this run on the cluster: %s"
+  ),
+  later = c(
+    fr = "Les calculs tournent sur la grappe (%s). R\u00e9sultats plus tard avec hpc_results().",
+    en = "The work is running on the cluster (%s). Results later with hpc_results()."
+  ),
+  no_run = c(
+    fr = "Aucun lancement enregistr\u00e9 sur cet ordinateur.",
+    en = "No launch recorded on this computer."
+  ),
+  template = c(
+    fr = "Mod\u00e8le copi\u00e9 : %s\nRemplissez l'encadr\u00e9 VOS R\u00c9GLAGES, puis Ctrl+A et Ctrl+Entr\u00e9e.",
+    en = "Template copied: %s\nFill in the settings box at the top, then Ctrl+A and Ctrl+Enter."
+  ),
   no_remote = c(
     fr = "Introuvable sur la grappe : %s",
     en = "Not found on the cluster: %s"
