@@ -25,7 +25,7 @@ hpc_upload <- function(local, remote_dir = NULL) {
   # Folders synchronised by OneDrive are often read-only: scp keeps that
   sent <- file.path(target, basename(local))
   hpc_run(
-    paste("chmod -R u+w", paste(shQuote(sent), collapse = " ")),
+    paste("chmod -R u+w", paste(.shq(sent), collapse = " ")),
     modules = FALSE, echo = FALSE
   )
   n <- sum(vapply(local, function(p) {
@@ -33,6 +33,15 @@ hpc_upload <- function(local, remote_dir = NULL) {
   }, integer(1)))
   .say("upload_done", n)
   invisible(sent)
+}
+
+# Shell command that packs a remote folder into ~/<tarname>
+.pack_command <- function(remote, tarname) {
+  paste0(
+    "cd \"$(dirname ", .rpath(remote), ")\" && ",
+    "tar czf \"$HOME\"/", tarname,
+    " \"$(basename ", .rpath(remote), ")\""
+  )
 }
 
 #' Bring a folder (or file) back from the cluster
@@ -55,14 +64,13 @@ hpc_download <- function(remote, local = ".") {
   )
   if (chk$status != 0) stop(.msg("no_remote", remote), call. = FALSE)
   .say("download", cfg$host, remote)
-  hpc_run(
-    paste0(
-      "tar czf \"$HOME\"/", tarname,
-      " -C \"$(dirname ", .rpath(remote), ")\"",
-      " \"$(basename ", .rpath(remote), ")\""
-    ),
+  packed <- hpc_run(
+    .pack_command(remote, tarname),
     modules = FALSE, echo = FALSE
   )
+  if (packed$status != 0) {
+    stop(.msg("pack_failed", remote, packed$stderr), call. = FALSE)
+  }
   home <- sub("\\s+$", "", hpc_run("echo \"$HOME\"",
                                    modules = FALSE, echo = FALSE)$stdout)
   tmp <- tempfile("hpcr_")
@@ -74,7 +82,9 @@ hpc_download <- function(remote, local = ".") {
   )
   .hpcr$last_use <- Sys.time()
   hpc_run(paste0("rm -f \"$HOME\"/", tarname), modules = FALSE, echo = FALSE)
-  utils::untar(file.path(tmp, tarname), exdir = local)
+  archive <- file.path(tmp, tarname)
+  if (!file.exists(archive)) stop(.msg("fetch_failed", remote), call. = FALSE)
+  utils::untar(archive, exdir = local, tar = "internal")
   unlink(tmp, recursive = TRUE)
   out <- normalizePath(file.path(local, basename(remote)), winslash = "/",
                        mustWork = FALSE)

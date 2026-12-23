@@ -4,7 +4,7 @@ Faire tourner du R sur un superordinateur de l'Alliance (Fir, Nibi, Rorqual) san
 
 *Run R work on an Alliance cluster (Fir, Nibi, Rorqual) without leaving RStudio: SSH key and Duo login, upload, Slurm submission, monitoring and download. English below.*
 
-Version 0.1.0 (23.12.2026), en test. Auteur : David Jan (Université de Fribourg). Licence : CC BY-NC 4.0.
+Version 0.1.1 (23.12.2026), en test. Auteur : David Jan (Université de Fribourg). Licence : CC BY-NC 4.0.
 
 ## Avant de commencer (une seule fois)
 

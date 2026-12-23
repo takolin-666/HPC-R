@@ -76,13 +76,22 @@ hpc_disconnect <- function() {
   invisible(NULL)
 }
 
+# Quoting for the cluster's shell (Linux), even when R runs on Windows:
+# there, shQuote() would use Windows quoting by default.
+.shq <- function(x) shQuote(x, type = "sh")
+
+# The complete command sent to the cluster
+.wrap_command <- function(lines) {
+  paste("bash -l -c", .shq(paste(lines, collapse = "\n")))
+}
+
 # A path on the cluster, safe for the shell, with "~" kept working
 .rpath <- function(path) {
   if (identical(path, "~")) return("\"$HOME\"")
   if (startsWith(path, "~/")) {
-    return(paste0("\"$HOME\"/", shQuote(substring(path, 3))))
+    return(paste0("\"$HOME\"/", .shq(substring(path, 3))))
   }
-  shQuote(path)
+  .shq(path)
 }
 
 # The shell lines put before each command: modules, account, email
@@ -94,7 +103,7 @@ hpc_disconnect <- function() {
     ))
   }
   if (!is.null(cfg$account)) {
-    a <- shQuote(cfg$account)
+    a <- .shq(cfg$account)
     out <- c(out, paste0(
       "export SLURM_ACCOUNT=", a,
       " SBATCH_ACCOUNT=", a,
@@ -103,7 +112,7 @@ hpc_disconnect <- function() {
   }
   if (!is.null(cfg$email)) {
     out <- c(out, paste0(
-      "export SBATCH_MAIL_USER=", shQuote(cfg$email),
+      "export SBATCH_MAIL_USER=", .shq(cfg$email),
       " SBATCH_MAIL_TYPE=END,FAIL"
     ))
   }
@@ -126,7 +135,7 @@ hpc_run <- function(command, dir = NULL, modules = TRUE, echo = TRUE) {
   lines <- .prelude(cfg, modules)
   if (!is.null(dir)) lines <- c(lines, paste("cd", .rpath(dir)))
   lines <- c(lines, command)
-  full <- paste("bash -l -c", shQuote(paste(lines, collapse = "\n")))
+  full <- .wrap_command(lines)
   s <- .session()
   res <- ssh::ssh_exec_internal(s, full, error = FALSE)
   .hpcr$last_use <- Sys.time()

@@ -1,7 +1,7 @@
 Package: hpcr
 Type: Package
 Title: Run R Work on a High-Performance Computing Cluster from RStudio
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: person("David", "Jan", email = "david.jan@unifr.ch",
     role = c("aut", "cre"))
 Description: Connects to a Slurm cluster of the Digital Research Alliance

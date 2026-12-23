@@ -99,6 +99,14 @@
     fr = "R\u00e9sultats enregistr\u00e9s dans %s",
     en = "Results saved in %s"
   ),
+  pack_failed = c(
+    fr = "Impossible d'emballer %s sur la grappe :\n%s",
+    en = "Could not pack %s on the cluster:\n%s"
+  ),
+  fetch_failed = c(
+    fr = "La copie de %s vers cet ordinateur a \u00e9chou\u00e9.",
+    en = "Copying %s to this computer failed."
+  ),
   no_remote = c(
     fr = "Introuvable sur la grappe : %s",
     en = "Not found on the cluster: %s"

@@ -13,10 +13,43 @@ test_that("job numbers are found in sbatch and script outputs", {
   expect_length(hpcr:::.find_jobs("nothing here"), 0)
 })
 
-test_that("remote paths keep ~ and survive spaces and quotes", {
+test_that("commands for the cluster are identical on every system", {
+  # Exact strings: they must not depend on Windows, macOS or Linux
   expect_equal(hpcr:::.rpath("~"), "\"$HOME\"")
   expect_equal(hpcr:::.rpath("~/a b"), "\"$HOME\"/'a b'")
-  expect_equal(hpcr:::.rpath("/x/it's"), shQuote("/x/it's"))
+  expect_equal(hpcr:::.shq("a \"b\""), "'a \"b\"'")
+  expect_equal(
+    hpcr:::.wrap_command(c("cd \"$HOME\"/'x y'", "ls")),
+    "bash -l -c \"cd \\\"\\$HOME\\\"/'x y'\nls\""
+  )
+  expect_equal(
+    hpcr:::.pack_command("~/a b/c", "t.tar.gz"),
+    paste0(
+      "cd \"$(dirname \"$HOME\"/'a b/c')\" && ",
+      "tar czf \"$HOME\"/t.tar.gz \"$(basename \"$HOME\"/'a b/c')\""
+    )
+  )
+})
+
+test_that("the packing command really works in a Unix shell", {
+  skip_on_os("windows")
+  skip_if(Sys.which("bash") == "" || Sys.which("tar") == "")
+  home <- tempfile("home ")
+  dir.create(file.path(home, "dossier test", "sous dossier"),
+             recursive = TRUE)
+  writeLines("x", file.path(home, "dossier test", "sous dossier", "a.txt"))
+  cmd <- hpcr:::.wrap_command(c(
+    paste0("export HOME=", hpcr:::.shq(home)),
+    hpcr:::.pack_command("~/dossier test/sous dossier", "t.tar.gz")
+  ))
+  script <- tempfile(fileext = ".sh")
+  writeLines(cmd, script)
+  expect_equal(system2("bash", script), 0)
+  archive <- file.path(home, "t.tar.gz")
+  expect_true(file.exists(archive))
+  out <- tempfile()
+  utils::untar(archive, exdir = out, tar = "internal")
+  expect_true(file.exists(file.path(out, "sous dossier", "a.txt")))
 })
 
 test_that("messages exist in both languages", {
@@ -37,4 +70,12 @@ test_that("the prelude sets modules, account and email", {
   expect_match(p[2], "SBATCH_ACCOUNT='def-x'")
   expect_match(p[3], "SBATCH_MAIL_TYPE=END,FAIL")
   expect_length(hpcr:::.prelude(cfg, modules = FALSE), 2)
+})
+
+test_that("the default key is in the user folder, not in Documents", {
+  key <- hpcr:::.default_key()
+  expect_match(key, "[/\\\\]\\.ssh[/\\\\]id_ed25519$")
+  if (.Platform$OS.type == "windows") {
+    expect_false(grepl("Documents", key))
+  }
 })
