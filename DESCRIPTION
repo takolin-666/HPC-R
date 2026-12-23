@@ -1,0 +1,17 @@
+Package: hpcr
+Type: Package
+Title: Run R Work on a High-Performance Computing Cluster from RStudio
+Version: 0.1.0
+Authors@R: person("David", "Jan", email = "david.jan@unifr.ch",
+    role = c("aut", "cre"))
+Description: Connects to a Slurm cluster of the Digital Research Alliance
+    of Canada (Fir, Nibi, Rorqual) with an SSH key and Duo two-factor
+    validation on a phone, sends a project folder, submits the work,
+    follows its progress and brings the results back, without leaving
+    RStudio. Messages in French and British English.
+License: CC BY-NC 4.0
+Encoding: UTF-8
+Imports: ssh (>= 0.9)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2
