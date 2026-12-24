@@ -80,6 +80,15 @@ test_that("the default key is in the user folder, not in Documents", {
   }
 })
 
+test_that("packages used by a script are found", {
+  f <- tempfile(fileext = ".R")
+  writeLines(c(
+    "library(mirt)", "require('lavaan')", "x <- psych::alpha(d)",
+    "# library(commentaire)", "library(stats)", "library(hpcr)"
+  ), f)
+  expect_setequal(hpcr:::.used_packages(f), c("mirt", "lavaan", "psych"))
+})
+
 test_that("the job script for a plain R script is complete", {
   job <- hpcr:::.job_script("mon analyse.R", "proj", "02:00:00", "8G", 4,
                             c("StdEnv/2023", "r/4.5.0"))

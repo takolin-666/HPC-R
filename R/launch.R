@@ -60,7 +60,8 @@
 #' @param script Main R script of the project, run with Rscript on the
 #'   cluster, from the project folder. Use relative paths in it.
 #' @param results Folder, inside the project, where the script writes its
-#'   results. It is brought back at the end.
+#'   results. It is brought back at the end. NULL: every file created or
+#'   changed by the work is brought back.
 #' @param time Maximum duration, "hours:minutes:seconds" (up to 7 days on
 #'   Fir, Nibi and Rorqual: "7-00:00:00").
 #' @param memory Memory, for example "4G".
@@ -126,6 +127,9 @@ hpc_launch <- function(project = NULL,
     )
   }
 
+  # Marker: files newer than this one are results
+  hpc_run("touch .hpcr_debut", dir = run_dir, modules = FALSE, echo = FALSE)
+
   # 2. R packages needed on the cluster
   .install_remote_packages(packages)
 
@@ -157,6 +161,43 @@ hpc_launch <- function(project = NULL,
   invisible(run)
 }
 
+# Brings back every file created or changed since the marker
+.download_new <- function(remote, dest) {
+  tarname <- paste0(".hpcr_new_", format(Sys.time(), "%Y%m%d_%H%M%S"),
+                    ".tar.gz")
+  res <- hpc_run(
+    paste0(
+      "find . -type f -newer .hpcr_debut ! -name '.hpcr_*' ",
+      "! -name 'hpcr_job.sh' ",
+      "! -path './.hpcr_exclus/*' > .hpcr_liste; ",
+      "n=$(wc -l < .hpcr_liste); echo $n; ",
+      "if [ $n -gt 0 ]; then tar czf \"$HOME\"/", tarname,
+      " -T .hpcr_liste; fi"
+    ),
+    dir = remote, modules = FALSE, echo = FALSE
+  )
+  n <- suppressWarnings(as.integer(strsplit(res$stdout, "\n")[[1]][1]))
+  if (is.na(n) || n == 0) {
+    .say("no_new_files")
+    return(invisible(NULL))
+  }
+  home <- sub("\\s+$", "", hpc_run("echo \"$HOME\"",
+                                   modules = FALSE, echo = FALSE)$stdout)
+  tmp <- tempfile("hpcr_")
+  dir.create(tmp)
+  ssh::scp_download(.session(), files = paste0(home, "/", tarname),
+                    to = tmp, verbose = FALSE)
+  .hpcr$last_use <- Sys.time()
+  hpc_run(paste0("rm -f \"$HOME\"/", tarname), modules = FALSE,
+          echo = FALSE)
+  archive <- file.path(tmp, tarname)
+  if (!file.exists(archive)) stop(.msg("fetch_failed", remote), call. = FALSE)
+  dir.create(dest, recursive = TRUE, showWarnings = FALSE)
+  utils::untar(archive, exdir = dest, tar = "internal")
+  unlink(tmp, recursive = TRUE)
+  invisible(dest)
+}
+
 #' Bring back the results of a launch
 #'
 #' Useful after closing R while the work was running: hpc_results() brings
@@ -173,6 +214,11 @@ hpc_results <- function(run = NULL) {
     run <- runs[[length(runs)]]
   }
   dest <- file.path(run$project, paste0("hpc_", run$started))
+  if (is.null(run$results)) {
+    .download_new(run$remote, dest)
+    .say("download_done", dest)
+    return(invisible(dest))
+  }
   for (what in c(run$results, "hpcr_*.log")) {
     found <- hpc_run(
       paste("ls -d", what, "2> /dev/null"),

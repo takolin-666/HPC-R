@@ -1,3 +1,10 @@
+# hpcr 0.4.0 (24.12.2026)
+
+* Menu Addins de RStudio : « HPC : configurer » (une fois, dans de petites fenêtres), « HPC : exécuter ce script » (le script ouvert, sans le modifier) et « HPC : récupérer les résultats ».
+* hpc_run_file() et hpc_setup() : les mêmes fonctions, utilisables dans la console.
+* Tous les fichiers créés ou modifiés par le calcul reviennent (plus besoin de dossier « resultats »). Les paquets chargés par le script sont détectés et installés sur la grappe.
+* Les scripts .sh qui appellent sbatch (comme submit_slurm.sh) sont acceptés, avec leurs arguments.
+
 # hpcr 0.3.0 (24.12.2026)
 
 * hpc_this_script() : une ligne en haut de son propre script R l'envoie sur la grappe, le lance, attend, ramène les résultats et arrête le script ici. Sur la grappe, la ligne ne fait rien.

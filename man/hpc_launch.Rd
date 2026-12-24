@@ -28,7 +28,8 @@ default, the folder of the file open in RStudio.}
 cluster, from the project folder. Use relative paths in it.}
 
 \item{results}{Folder, inside the project, where the script writes its
-results. It is brought back at the end.}
+results. It is brought back at the end. NULL: every file created or
+changed by the work is brought back.}
 
 \item{time}{Maximum duration, "hours:minutes:seconds" (up to 7 days on
 Fir, Nibi and Rorqual: "7-00:00:00").}

@@ -1,0 +1,14 @@
+Name: HPC : exécuter ce script
+Description: Exécute sur la grappe le script R ouvert, puis ramène ses résultats.
+Binding: hpc_run_file
+Interactive: true
+
+Name: HPC : configurer
+Description: Identifiant, grappe, compte et courriel (une seule fois).
+Binding: hpc_setup
+Interactive: true
+
+Name: HPC : récupérer les résultats
+Description: Ramène les résultats du dernier calcul lancé.
+Binding: hpc_results
+Interactive: true

@@ -4,7 +4,7 @@ Faire tourner du R sur un superordinateur de l'Alliance (Fir, Nibi, Rorqual) san
 
 *Run R work on an Alliance cluster (Fir, Nibi, Rorqual) without leaving RStudio: SSH key and Duo login, upload, Slurm submission, monitoring and download. English below.*
 
-Version 0.3.0 (24.12.2026), en test. Auteur : David Jan (Université de Fribourg). Licence : CC BY-NC 4.0.
+Version 0.4.0 (24.12.2026), en test. Auteur : David Jan (Université de Fribourg). Licence : CC BY-NC 4.0.
 
 ## Avant de commencer (une seule fois)
 
@@ -13,11 +13,25 @@ Version 0.3.0 (24.12.2026), en test. Auteur : David Jan (Université de Fribourg
 3. Dans R (une seule fois) :
 
 ```r
-install.packages("remotes")
+install.packages(c("remotes", "ssh"))
 remotes::install_github("takolin-666/HPC-R")
 ```
 
 Sous Windows, un avertissement sur Rtools peut s'afficher : il est sans importance, hpcr ne contient pas de code à compiler.
+
+## Utilisation : depuis le menu de RStudio (le plus simple)
+
+1. **Une seule fois** : menu **Addins**, puis **HPC : configurer**. De petites fenêtres demandent l'identifiant, la grappe, le compte Slurm et le courriel.
+2. **Ouvrez votre script R**, tel quel, sans rien y changer.
+3. Menu **Addins**, puis **HPC : exécuter ce script**. On vous demande la durée, la mémoire et le nombre de coeurs (les dernières valeurs sont proposées), puis Duo sur le téléphone.
+
+Le dossier du script est envoyé sur la grappe, le script y tourne, et **tous les fichiers qu'il crée ou modifie** reviennent dans un dossier `hpc_AAAAMMJJ_HHMMSS` à côté de lui. Les paquets que le script charge (`library()`, `require()`, `pkg::`) sont installés sur la grappe s'ils manquent. Si vous fermez RStudio pendant le calcul : **Addins**, **HPC : récupérer les résultats**.
+
+Astuce : **Tools**, **Modify Keyboard Shortcuts**, chercher « HPC » pour donner un raccourci clavier à « exécuter ce script ».
+
+Un script de lancement `.sh` qui appelle lui-même `sbatch` (comme `submit_slurm.sh`) s'utilise de la même façon : une fenêtre demande ses arguments.
+
+Seule condition : le script utilise des chemins relatifs à son dossier (`"donnees/fichier.csv"`), pas `C:/...`.
 
 ## Utilisation : une ligne dans votre propre script
 

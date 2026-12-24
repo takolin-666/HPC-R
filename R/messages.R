@@ -155,6 +155,58 @@
     fr = "Le script a tourn\u00e9 sur la grappe. R\u00e9sultats dans :\n%s\nArr\u00eat du script sur cet ordinateur.",
     en = "The script ran on the cluster. Results in:\n%s\nStopping the script on this computer."
   ),
+  cancelled = c(
+    fr = "Annul\u00e9.",
+    en = "Cancelled."
+  ),
+  ask_user = c(
+    fr = "Votre identifiant de l'Alliance (CCDB)",
+    en = "Your Alliance username (CCDB)"
+  ),
+  ask_host = c(
+    fr = "La grappe (fir, nibi ou rorqual.alliancecan.ca)",
+    en = "The cluster (fir, nibi or rorqual.alliancecan.ca)"
+  ),
+  ask_account = c(
+    fr = "Le compte Slurm de votre groupe (def-...)",
+    en = "Your group's Slurm account (def-...)"
+  ),
+  ask_email = c(
+    fr = "Courriel pour la fin des calculs (vide : aucun)",
+    en = "Email for the end of the work (empty: none)"
+  ),
+  no_key_help = c(
+    fr = "Pas de cl\u00e9 SSH dans %s. Dans un terminal : ssh-keygen -t ed25519, puis copiez le contenu du fichier .pub dans CCDB (Ma cl\u00e9 SSH).",
+    en = "No SSH key in %s. In a terminal: ssh-keygen -t ed25519, then paste the content of the .pub file into CCDB (SSH keys)."
+  ),
+  no_open_file = c(
+    fr = "Ouvrez d'abord votre script R dans RStudio (et enregistrez-le).",
+    en = "First open your R script in RStudio (and save it)."
+  ),
+  not_r_file = c(
+    fr = "%s n'est ni un script R (.R) ni un script de lancement (.sh).",
+    en = "%s is neither an R script (.R) nor a launch script (.sh)."
+  ),
+  ask_time = c(
+    fr = "Dur\u00e9e maximale (heures:minutes:secondes, au plus 7-00:00:00)",
+    en = "Maximum duration (hours:minutes:seconds, up to 7-00:00:00)"
+  ),
+  ask_memory = c(
+    fr = "M\u00e9moire (par exemple 4G, 16G)",
+    en = "Memory (for example 4G, 16G)"
+  ),
+  ask_cores = c(
+    fr = "Nombre de coeurs (1 si le script ne calcule pas en parall\u00e8le)",
+    en = "Number of cores (1 if the script does not compute in parallel)"
+  ),
+  ask_args = c(
+    fr = "Arguments pour %s (par exemple : run_pilot20 20)",
+    en = "Arguments for %s (for example: run_pilot20 20)"
+  ),
+  no_new_files = c(
+    fr = "Le calcul n'a cr\u00e9\u00e9 aucun fichier.",
+    en = "The work created no file."
+  ),
   no_remote = c(
     fr = "Introuvable sur la grappe : %s",
     en = "Not found on the cluster: %s"
