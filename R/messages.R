@@ -143,6 +143,18 @@
     fr = "Mod\u00e8le copi\u00e9 : %s\nRemplissez l'encadr\u00e9 VOS R\u00c9GLAGES, puis Ctrl+A et Ctrl+Entr\u00e9e.",
     en = "Template copied: %s\nFill in the settings box at the top, then Ctrl+A and Ctrl+Enter."
   ),
+  need_ssh = c(
+    fr = "Le paquet ssh manque sur cet ordinateur : install.packages(\"ssh\")",
+    en = "The ssh package is missing on this computer: install.packages(\"ssh\")"
+  ),
+  use_source = c(
+    fr = "Lancez ce script avec le bouton Source de RStudio (Ctrl+Maj+S), pas ligne par ligne.",
+    en = "Run this script with the Source button of RStudio (Ctrl+Shift+S), not line by line."
+  ),
+  done_here = c(
+    fr = "Le script a tourn\u00e9 sur la grappe. R\u00e9sultats dans :\n%s\nArr\u00eat du script sur cet ordinateur.",
+    en = "The script ran on the cluster. Results in:\n%s\nStopping the script on this computer."
+  ),
   no_remote = c(
     fr = "Introuvable sur la grappe : %s",
     en = "Not found on the cluster: %s"

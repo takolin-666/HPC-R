@@ -50,6 +50,9 @@ hpc_connect <- function() {
   if (!file.exists(cfg$keyfile)) {
     stop(.msg("no_key", cfg$keyfile), call. = FALSE)
   }
+  if (!requireNamespace("ssh", quietly = TRUE)) {
+    stop(.msg("need_ssh"), call. = FALSE)
+  }
   .say("duo", cfg$host, cfg$user)
   s <- ssh::ssh_connect(
     paste0(cfg$user, "@", cfg$host, ":", cfg$port),

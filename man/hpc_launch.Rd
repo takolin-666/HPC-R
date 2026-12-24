@@ -5,7 +5,7 @@
 \title{Run an R project on the cluster, from start to finish}
 \usage{
 hpc_launch(
-  project,
+  project = NULL,
   script = NULL,
   results = "resultats",
   time = "01:00:00",
@@ -16,11 +16,13 @@ hpc_launch(
   upload = TRUE,
   remote = NULL,
   wait = TRUE,
-  name = NULL
+  name = NULL,
+  exclude = character()
 )
 }
 \arguments{
-\item{project}{Project folder on this computer (scripts and data).}
+\item{project}{Project folder on this computer (scripts and data). By
+default, the folder of the file open in RStudio.}
 
 \item{script}{Main R script of the project, run with Rscript on the
 cluster, from the project folder. Use relative paths in it.}
@@ -48,6 +50,10 @@ example "bash submit_slurm.sh run_pilot20 20" (it must call sbatch).}
 \item{wait}{Wait for the end and bring the results back.}
 
 \item{name}{Short name of the work (letters, digits, - and _).}
+
+\item{exclude}{Paths, inside the project, to set aside on the cluster
+before the work starts (moved into .hpcr_exclus, never deleted), for
+example old results that would be mistaken for new ones.}
 }
 \value{
 A list describing the run (folders and job numbers),

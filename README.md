@@ -4,7 +4,7 @@ Faire tourner du R sur un superordinateur de l'Alliance (Fir, Nibi, Rorqual) san
 
 *Run R work on an Alliance cluster (Fir, Nibi, Rorqual) without leaving RStudio: SSH key and Duo login, upload, Slurm submission, monitoring and download. English below.*
 
-Version 0.2.0 (23.12.2026), en test. Auteur : David Jan (Université de Fribourg). Licence : CC BY-NC 4.0.
+Version 0.3.0 (24.12.2026), en test. Auteur : David Jan (Université de Fribourg). Licence : CC BY-NC 4.0.
 
 ## Avant de commencer (une seule fois)
 
@@ -18,6 +18,33 @@ remotes::install_github("takolin-666/HPC-R")
 ```
 
 Sous Windows, un avertissement sur Rtools peut s'afficher : il est sans importance, hpcr ne contient pas de code à compiler.
+
+## Utilisation : une ligne dans votre propre script
+
+Ajoutez ces deux lignes en haut de **votre** script R, puis lancez-le avec le bouton **Source** de RStudio (Ctrl+Maj+S) :
+
+```r
+library(hpcr)
+hpc_this_script(time = "12:00:00", memory = "8G", packages = c("mirt"))
+
+# ... la suite de votre script, inchangée ...
+```
+
+Sur votre ordinateur, cette ligne envoie le dossier du script sur la grappe, y lance le script, attend la fin, ramène le dossier `resultats` dans un dossier `hpc_AAAAMMJJ_HHMMSS` à côté du script, puis arrête le script ici. Sur la grappe, la même ligne ne fait rien : le script continue et calcule. Réglages du compte une seule fois avant : `hpc_config(user = ..., account = ..., email = ...)`.
+
+## Utilisation : un projet qui a déjà son script Slurm
+
+Ouvrez n'importe quel fichier du projet dans RStudio, puis dans la console :
+
+```r
+hpcr::hpc_launch(
+  command = "bash submit_slurm.sh run_pilot20 20",
+  results = "run_pilot20/analysis_v21",
+  exclude = "run_pilot20/analysis_v21"
+)
+```
+
+Le projet est le dossier du fichier ouvert. `exclude` met de côté sur la grappe (sans rien effacer) d'anciens résultats envoyés avec le projet.
 
 ## Utilisation : le plus simple
 

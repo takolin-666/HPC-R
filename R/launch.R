@@ -22,7 +22,7 @@
     if (length(modules) > 0) {
       paste("module load", paste(modules, collapse = " "))
     },
-    "export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK",
+    "export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK HPCR_ON_CLUSTER=1",
     paste("Rscript --vanilla", .shq(script))
   )
 }
@@ -55,7 +55,8 @@
 #' end, then brings the results back into the project folder. Each launch
 #' gets its own dated folder on the cluster, so nothing is overwritten.
 #'
-#' @param project Project folder on this computer (scripts and data).
+#' @param project Project folder on this computer (scripts and data). By
+#'   default, the folder of the file open in RStudio.
 #' @param script Main R script of the project, run with Rscript on the
 #'   cluster, from the project folder. Use relative paths in it.
 #' @param results Folder, inside the project, where the script writes its
@@ -72,10 +73,13 @@
 #' @param remote Project folder on the cluster, when upload = FALSE.
 #' @param wait Wait for the end and bring the results back.
 #' @param name Short name of the work (letters, digits, - and _).
+#' @param exclude Paths, inside the project, to set aside on the cluster
+#'   before the work starts (moved into .hpcr_exclus, never deleted), for
+#'   example old results that would be mistaken for new ones.
 #' @return A list describing the run (folders and job numbers),
 #'   invisibly.
 #' @export
-hpc_launch <- function(project,
+hpc_launch <- function(project = NULL,
                        script = NULL,
                        results = "resultats",
                        time = "01:00:00",
@@ -86,8 +90,10 @@ hpc_launch <- function(project,
                        upload = TRUE,
                        remote = NULL,
                        wait = TRUE,
-                       name = NULL) {
+                       name = NULL,
+                       exclude = character()) {
   cfg <- .get_config()
+  if (is.null(project)) project <- .current_project()
   if (is.null(script) && is.null(command)) {
     stop(.msg("need_script"), call. = FALSE)
   }
@@ -111,6 +117,14 @@ hpc_launch <- function(project,
     run_dir <- remote
   }
   .say("run_dir", run_dir)
+  for (x in exclude) {
+    hpc_run(
+      paste0("if [ -e ", .shq(x), " ]; then mkdir -p .hpcr_exclus/",
+             .shq(dirname(x)), " && mv ", .shq(x), " .hpcr_exclus/",
+             .shq(x), "; fi"),
+      dir = run_dir, modules = FALSE, echo = FALSE
+    )
+  }
 
   # 2. R packages needed on the cluster
   .install_remote_packages(packages)

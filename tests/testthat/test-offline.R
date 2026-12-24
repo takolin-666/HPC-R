@@ -96,3 +96,16 @@ test_that("the template script ships with the package and parses", {
   expect_true(file.exists(f))
   expect_silent(parse(f, encoding = "UTF-8"))
 })
+
+test_that("hpcr knows when it runs inside a Slurm job", {
+  withr_set <- function(v) Sys.setenv(SLURM_JOB_ID = v)
+  old <- Sys.getenv("SLURM_JOB_ID", unset = NA)
+  on.exit(if (is.na(old)) Sys.unsetenv("SLURM_JOB_ID") else withr_set(old))
+  Sys.unsetenv("SLURM_JOB_ID")
+  if (!nzchar(Sys.getenv("HPCR_ON_CLUSTER"))) {
+    expect_false(hpcr:::.on_cluster())
+  }
+  withr_set("123")
+  expect_true(hpcr:::.on_cluster())
+  expect_false(hpc_this_script())
+})

@@ -1,7 +1,7 @@
 Package: hpcr
 Type: Package
 Title: Run R Work on a High-Performance Computing Cluster from RStudio
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: person("David", "Jan", email = "david.jan@unifr.ch",
     role = c("aut", "cre"))
 Description: Connects to a Slurm cluster of the Digital Research Alliance
@@ -11,8 +11,8 @@ Description: Connects to a Slurm cluster of the Digital Research Alliance
     RStudio. Messages in French and British English.
 License: CC BY-NC 4.0
 Encoding: UTF-8
-Imports: ssh (>= 0.9)
 Suggests:
+    ssh (>= 0.9),
     rstudioapi,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
