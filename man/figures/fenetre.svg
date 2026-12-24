@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="520" height="200" fill="#ffffff"/>
+<rect x="20" y="15" width="480" height="170" rx="6" fill="#ffffff" stroke="#888888"/>
+<rect x="20" y="15" width="480" height="32" rx="6" fill="#f2f2f2"/>
+<text x="36" y="37" font-size="14" font-weight="bold" fill="#333">hpcr</text>
+<text x="36" y="76" font-size="14" fill="#333">Durée maximale (heures:minutes:secondes, au plus 7-00:00:00)</text>
+<rect x="36" y="90" width="448" height="30" rx="3" fill="#ffffff" stroke="#2f6db5" stroke-width="2"/>
+<text x="46" y="110" font-size="15" fill="#111">12:00:00</text>
+<rect x="300" y="140" width="84" height="30" rx="4" fill="#2f6db5"/>
+<text x="342" y="160" text-anchor="middle" font-size="14" fill="#ffffff">OK</text>
+<rect x="398" y="140" width="86" height="30" rx="4" fill="#ffffff" stroke="#999"/>
+<text x="441" y="160" text-anchor="middle" font-size="14" fill="#333">Cancel</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="560" height="260" fill="#ffffff"/>
+<g font-size="15" fill="#333">
+<text x="20" y="34">📁 Mon projet</text>
+<text x="50" y="66">📄 mon_analyse.R</text>
+<text x="50" y="96">📁 donnees</text>
+<rect x="40" y="110" width="500" height="132" rx="6" fill="#eaf6ee" stroke="#2e8b57"/>
+<text x="50" y="134" font-weight="bold" fill="#1f6b41">📁 hpc_20261224_101500</text>
+<text x="80" y="164">📄 sortie.xlsx</text>
+<text x="80" y="192">📁 figures</text>
+<text x="80" y="220">📄 hpcr_12786628.log</text>
+<text x="290" y="164" font-size="13" fill="#1f6b41">tout ce que le script a créé</text>
+<text x="290" y="182" font-size="13" fill="#1f6b41">ou modifié sur le superordinateur</text>
+<text x="290" y="220" font-size="13" fill="#666">journal du calcul</text>
+</g>
+</svg>

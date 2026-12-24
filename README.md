@@ -1,127 +1,159 @@
-# hpcr
+# hpcr : votre script R sur un superordinateur, en un clic
 
-Faire tourner du R sur un superordinateur de l'Alliance (Fir, Nibi, Rorqual) sans quitter RStudio : connexion avec la clé SSH et Duo, envoi d'un dossier, lancement du calcul, suivi et retour des résultats.
+*Run your own R script on an Alliance supercomputer with one click from RStudio. [English below](#english).*
 
-*Run R work on an Alliance cluster (Fir, Nibi, Rorqual) without leaving RStudio: SSH key and Duo login, upload, Slurm submission, monitoring and download. English below.*
+Version 0.4.0 (24.12.2026), en test · Windows, macOS et Linux · Licence CC BY-NC 4.0
 
-Version 0.4.0 (24.12.2026), en test. Auteur : David Jan (Université de Fribourg). Licence : CC BY-NC 4.0.
+---
 
-## Avant de commencer (une seule fois)
+## 1. Ce que fait hpcr
 
-1. Un compte de l'Alliance (CCDB) et Duo activé sur votre téléphone.
-2. Une clé SSH sur votre ordinateur, avec sa partie publique (`id_ed25519.pub`) inscrite dans CCDB. Une clé par ordinateur.
-3. Dans R (une seule fois) :
+Un calcul R qui prend des jours sur votre ordinateur peut prendre quelques heures sur un superordinateur de l'Alliance de recherche numérique du Canada (Fir, Nibi, Rorqual). D'habitude, il faut pour cela apprendre un terminal Linux et des commandes de connexion, de transfert et de file d'attente.
+
+**hpcr supprime tout cela.** Vous ouvrez votre script R dans RStudio, vous cliquez sur **Addins**, puis **HPC : exécuter ce script**. Le script part sur le superordinateur, y tourne, et ses résultats reviennent à côté de lui sur votre ordinateur. **Votre script n'est pas modifié** : il marche toujours aussi chez vous.
+
+![Votre ordinateur envoie le dossier au superordinateur, qui renvoie les résultats](man/figures/schema.svg)
+
+Ce que hpcr fait à votre place :
+
+- la connexion sécurisée (clé SSH et validation Duo sur le téléphone),
+- l'envoi du dossier du script et de ses données,
+- l'installation des paquets R dont le script a besoin,
+- la mise en file d'attente du calcul et son suivi,
+- un courriel à la fin du calcul,
+- le retour de **tous les fichiers créés ou modifiés** par le script.
+
+---
+
+## 2. Installer et utiliser
+
+### Ce qu'il vous faut (une seule fois)
+
+1. **Un compte de l'Alliance** (sur [ccdb.alliancecan.ca](https://ccdb.alliancecan.ca)), rattaché au groupe d'un chercheur principal, avec **Duo** activé sur votre téléphone.
+2. **Une clé SSH** inscrite dans votre compte. Dans un terminal (PowerShell sous Windows, Terminal sous macOS) :
+   ```
+   ssh-keygen -t ed25519
+   ```
+   Appuyez trois fois sur Entrée. Ouvrez ensuite le fichier `id_ed25519.pub` (dans le dossier `.ssh` de votre dossier personnel), copiez son contenu, et collez-le dans CCDB, rubrique des clés SSH. Comptez une heure avant qu'elle soit active.
+3. **R et RStudio** à jour.
+
+### Étape 1 : installer hpcr (une seule fois)
+
+Collez ces deux lignes dans la **Console** de RStudio, puis appuyez sur Entrée :
 
 ```r
 install.packages(c("remotes", "ssh"))
 remotes::install_github("takolin-666/HPC-R")
 ```
 
-Sous Windows, un avertissement sur Rtools peut s'afficher : il est sans importance, hpcr ne contient pas de code à compiler.
+Un message sur **Rtools** peut s'afficher : ignorez-le. L'installation se termine par `DONE (hpcr)`. **Redémarrez RStudio.**
 
-## Utilisation : depuis le menu de RStudio (le plus simple)
+### Étape 2 : configurer (une seule fois)
 
-1. **Une seule fois** : menu **Addins**, puis **HPC : configurer**. De petites fenêtres demandent l'identifiant, la grappe, le compte Slurm et le courriel.
-2. **Ouvrez votre script R**, tel quel, sans rien y changer.
-3. Menu **Addins**, puis **HPC : exécuter ce script**. On vous demande la durée, la mémoire et le nombre de coeurs (les dernières valeurs sont proposées), puis Duo sur le téléphone.
+Cliquez sur **Addins**, puis **HPC : configurer**.
 
-Le dossier du script est envoyé sur la grappe, le script y tourne, et **tous les fichiers qu'il crée ou modifie** reviennent dans un dossier `hpc_AAAAMMJJ_HHMMSS` à côté de lui. Les paquets que le script charge (`library()`, `require()`, `pkg::`) sont installés sur la grappe s'ils manquent. Si vous fermez RStudio pendant le calcul : **Addins**, **HPC : récupérer les résultats**.
+![Le menu Addins de RStudio et ses trois lignes HPC](man/figures/addins.svg)
 
-Astuce : **Tools**, **Modify Keyboard Shortcuts**, chercher « HPC » pour donner un raccourci clavier à « exécuter ce script ».
+De petites fenêtres demandent, l'une après l'autre :
 
-Un script de lancement `.sh` qui appelle lui-même `sbatch` (comme `submit_slurm.sh`) s'utilise de la même façon : une fenêtre demande ses arguments.
+| Fenêtre | Exemple |
+|---|---|
+| Langue | `fr` ou `en` |
+| Identifiant de l'Alliance | `jdupont` |
+| Grappe | `fir.alliancecan.ca` |
+| Compte Slurm du groupe | `def-nomduchercheur` |
+| Courriel de fin de calcul | `prenom.nom@universite.ch` |
 
-Seule condition : le script utilise des chemins relatifs à son dossier (`"donnees/fichier.csv"`), pas `C:/...`.
+C'est enregistré sur votre ordinateur. Pour changer plus tard, relancez **HPC : configurer** : vos valeurs actuelles sont proposées.
 
-## Utilisation : une ligne dans votre propre script
+### Étape 3 : exécuter un script (à chaque fois)
 
-Ajoutez ces deux lignes en haut de **votre** script R, puis lancez-le avec le bouton **Source** de RStudio (Ctrl+Maj+S) :
+1. Ouvrez votre script R dans RStudio.
+2. **Addins**, puis **HPC : exécuter ce script**.
+3. Trois fenêtres demandent la **durée maximale**, la **mémoire** et le **nombre de coeurs**. Les dernières valeurs sont proposées : souvent, Entrée suffit.
 
-```r
-library(hpcr)
-hpc_this_script(time = "12:00:00", memory = "8G", packages = c("mirt"))
+   ![Une des petites fenêtres : la durée maximale](man/figures/fenetre.svg)
 
-# ... la suite de votre script, inchangée ...
-```
+4. Validez **Duo** sur votre téléphone.
+5. La Console affiche l'avancement toutes les 30 secondes. À la fin, les résultats sont dans un dossier `hpc_` daté, à côté du script :
 
-Sur votre ordinateur, cette ligne envoie le dossier du script sur la grappe, y lance le script, attend la fin, ramène le dossier `resultats` dans un dossier `hpc_AAAAMMJJ_HHMMSS` à côté du script, puis arrête le script ici. Sur la grappe, la même ligne ne fait rien : le script continue et calcule. Réglages du compte une seule fois avant : `hpc_config(user = ..., account = ..., email = ...)`.
+![Les résultats arrivent dans un dossier hpc_ daté, à côté du script](man/figures/resultats.svg)
 
-## Utilisation : un projet qui a déjà son script Slurm
+### Bon à savoir
 
-Ouvrez n'importe quel fichier du projet dans RStudio, puis dans la console :
+- **Chemins** : le script doit lire ses fichiers par des chemins relatifs à son dossier (`"donnees/reponses.csv"`), pas `"C:/Users/..."`.
+- **Combien demander ?** Une durée trop courte arrête le calcul, une durée trop longue le fait attendre plus longtemps dans la file. Pour commencer, doublez la durée observée sur votre ordinateur. Plusieurs coeurs ne servent que si le script calcule en parallèle (`parallel`, `future`, `foreach`...).
+- **RStudio fermé pendant le calcul ?** Le calcul continue. Rouvrez RStudio, puis **Addins**, **HPC : récupérer les résultats**.
+- **Raccourci clavier** : **Tools**, **Modify Keyboard Shortcuts**, cherchez « HPC ».
+- **Un projet avec son propre script de lancement `.sh`** (qui appelle `sbatch`) : ouvrez ce fichier `.sh` et faites de même. Une fenêtre demande ses arguments.
+- **Le superordinateur ne répond pas** (`Timeout connecting`) : il est peut-être en maintenance. Vérifiez sur [status.alliancecan.ca](https://status.alliancecan.ca).
+
+---
+
+## 3. La technique (pour les curieux)
+
+Tout ce qui précède s'appuie sur des fonctions R, utilisables aussi dans la console ou dans un script.
+
+| Fonction | Rôle |
+|---|---|
+| `hpc_setup()` | La configuration en petites fenêtres (menu Addins). |
+| `hpc_config(user, host, account, email, modules, keyfile)` | La même chose, en une ligne. |
+| `hpc_run_file(file, time, memory, cores)` | Exécute un script sur la grappe (menu Addins). |
+| `hpc_this_script(time, memory, packages)` | En haut d'un script : il part sur la grappe quand on clique sur **Source**, et ne fait rien une fois sur la grappe. |
+| `hpc_launch(project, script, command, results, exclude)` | Envoi, soumission, attente et retour d'un projet entier. |
+| `hpc_results()` | Ramène les résultats du dernier calcul lancé. |
+| `hpc_template()` | Ouvre un script modèle à remplir (ancienne méthode). |
+| `hpc_connect()`, `hpc_disconnect()` | Ouvre ou ferme la connexion (clé SSH et Duo). |
+| `hpc_upload()`, `hpc_download()` | Transfert de dossiers. |
+| `hpc_submit()`, `hpc_status()`, `hpc_wait()`, `hpc_jobs()` | Soumission et suivi des tâches Slurm. |
+| `hpc_run()` | Lance une commande quelconque sur la grappe. |
+| `hpc_language("fr")` | Langue des messages (`fr` ou `en`). |
+
+Comment ça marche :
+
+- La connexion utilise le paquet R `ssh` (libssh), avec la clé `~/.ssh/id_ed25519` (sous Windows : `C:/Users/<vous>/.ssh`) et le dialogue Duo. Une connexion inactive depuis plus de 15 minutes est rouverte plutôt que réutilisée, car une connexion morte peut faire planter RStudio (`options(hpcr.idle = 1800)` pour changer ce délai).
+- Le dossier du script est copié dans `~/hpcr/<nom>_<date>` sur la grappe. Un script Slurm (`hpcr_job.sh`) charge les modules (par défaut `StdEnv/2023` et `r/4.5.0`) et lance `Rscript`. Le compte Slurm et le courriel passent par `SBATCH_ACCOUNT` et `SBATCH_MAIL_USER`.
+- Les paquets appelés par `library()`, `require()` ou `paquet::` sont installés dans la bibliothèque personnelle de la grappe, depuis le nœud de connexion (les nœuds de calcul n'ont pas Internet).
+- Au retour, tous les fichiers plus récents que le début du calcul sont empaquetés (`tar`), téléchargés et décompressés dans `hpc_<date>`. Rien n'est effacé, ni sur la grappe ni chez vous.
+- Les dossiers synchronisés par OneDrive arrivent en lecture seule sur la grappe : hpcr corrige les droits.
+- Code testé automatiquement sous Windows, macOS et Linux (GitHub Actions). Historique des versions : [NEWS.md](NEWS.md).
+
+Exemple, le pilote IRW (20 matrices de réponses, sur Fir), lancé depuis la console :
 
 ```r
 hpcr::hpc_launch(
+  project = "C:/Users/moi/IRW/IRW_cluster_V21",
   command = "bash submit_slurm.sh run_pilot20 20",
   results = "run_pilot20/analysis_v21",
   exclude = "run_pilot20/analysis_v21"
 )
 ```
 
-Le projet est le dossier du fichier ouvert. `exclude` met de côté sur la grappe (sans rien effacer) d'anciens résultats envoyés avec le projet.
+---
 
-## Utilisation : le plus simple
+## 4. Contact
 
-```r
-hpcr::hpc_template()
-```
+**David Jan**
+Université de Fribourg, PLEMOS Lab
+[david.jan@unifr.ch](mailto:david.jan@unifr.ch)
 
-Un script modèle s'ouvre dans RStudio. Remplissez l'encadré **VOS RÉGLAGES** en haut (identifiant, compte, dossier du projet, script R principal, durée, mémoire, paquets), puis **Ctrl+A** et **Ctrl+Entrée**. Le projet est envoyé dans un dossier daté sur la grappe, lancé, attendu, et les résultats reviennent dans le projet (`hpc_AAAAMMJJ_HHMMSS`). Si vous fermez R pendant le calcul : `library(hpcr)` puis `hpc_results()`.
+Une question, un problème ? Écrivez-moi, ou ouvrez une [issue](https://github.com/takolin-666/HPC-R/issues) sur ce dépôt.
 
-Votre script R n'a besoin d'aucune modification, à une condition : utiliser des chemins relatifs au dossier du projet (`"donnees/fichier.csv"`) et écrire ses résultats dans un dossier (par défaut `resultats`).
-
-## Utilisation : fonction par fonction
-
-```r
-library(hpcr)
-
-# Une seule fois : vos réglages restent enregistrés sur cet ordinateur
-hpc_config(
-  user = "votre_identifiant",
-  host = "fir.alliancecan.ca",
-  account = "def-votre_groupe",
-  email = "vous@universite.ch"
-)
-
-# Tout en une fois
-hpc_launch("C:/mes/projets/etude", script = "analyse.R",
-           time = "12:00:00", memory = "8G", packages = c("mirt"))
-
-# Ou pas à pas
-hpc_connect()
-hpc_upload("C:/mes/projets/etude")
-hpc_submit("sbatch calcul.sh", dir = "~/hpcr/etude")
-hpc_status()
-hpc_wait()
-hpc_download("~/hpcr/etude/resultats", "C:/mes/projets/etude")
-hpc_disconnect()
-```
-
-Autres fonctions : `hpc_run()` lance une commande quelconque sur la grappe, `hpc_jobs()` liste les tâches soumises, `hpc_language("fr")` ou `hpc_language("en")` change la langue des messages.
-
-### Bon à savoir
-
-- Chaque commande charge d'abord les modules (par défaut `StdEnv/2023` et `r/4.5.0`), le compte Slurm et l'adresse de courriel. Changez-les avec `hpc_config(modules = ...)`.
-- Une connexion restée inactive plus de 15 minutes est rouverte (nouvelle validation Duo) plutôt que réutilisée : une connexion morte peut faire planter RStudio. Réglage : `options(hpcr.idle = 1800)`.
-- Les dossiers synchronisés par OneDrive arrivent en lecture seule sur la grappe : `hpc_upload()` corrige les droits.
-- Sous Windows, la clé est cherchée dans `C:/Users/<vous>/.ssh/id_ed25519`, pas dans Documents.
-
-## Exemple : le pilote IRW sur Fir
-
-```r
-library(hpcr)
-hpc_connect()
-hpc_submit(
-  "bash submit_slurm.sh run_pilot20 20",
-  dir = "~/irw/IRW_cluster_V21"
-)
-hpc_wait()
-hpc_download(
-  "~/irw/IRW_cluster_V21/run_pilot20/analysis_v21",
-  "C:/Users/moi/IRW/Pilote v01/resultats_fir"
-)
-```
+---
 
 ## English
 
-Install with `remotes::install_github("takolin-666/HPC-R")`. The easiest way: `hpcr::hpc_template()` opens a template script: fill in its settings box, then run it all (`hpc_launch()` sends, runs, waits and brings the results back). Set up once with `hpc_config(user, host, account, email)`, then `hpc_connect()` (approve Duo on your phone), `hpc_upload()`, `hpc_submit()`, `hpc_status()` or `hpc_wait()`, `hpc_download()` and `hpc_disconnect()`. Messages follow the language of the R session, or `hpc_language("en")`. A connection idle for more than 15 minutes is reopened rather than reused, because a dead connection can crash RStudio.
+**What it does.** hpcr runs your own R script on a Digital Research Alliance of Canada supercomputer (Fir, Nibi, Rorqual) from RStudio, with one click, and brings every file it creates back next to the script. Your script is left unchanged.
+
+**Install once.** You need an Alliance account with Duo, and an SSH key registered in CCDB (`ssh-keygen -t ed25519`, then paste the `.pub` file into CCDB). In the RStudio console:
+
+```r
+install.packages(c("remotes", "ssh"))
+remotes::install_github("takolin-666/HPC-R")
+```
+
+Restart RStudio, then **Addins**, **HPC : configurer** (username, cluster, Slurm account, email).
+
+**Use.** Open your R script, then **Addins**, **HPC : exécuter ce script**. Give the maximum duration, memory and number of cores, approve Duo on your phone, and wait. Results arrive in a dated `hpc_` folder next to the script. If RStudio was closed in the meantime: **Addins**, **HPC : récupérer les résultats**. The script must use paths relative to its own folder. Messages follow the language of the R session, or `hpc_language("en")`.
+
+**Contact.** David Jan, University of Fribourg, PLEMOS Lab, [david.jan@unifr.ch](mailto:david.jan@unifr.ch).

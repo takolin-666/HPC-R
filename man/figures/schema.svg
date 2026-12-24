@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 230" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="820" height="230" fill="#ffffff"/>
+<rect x="20" y="40" width="220" height="150" rx="10" fill="#e8f0fb" stroke="#2f6db5" stroke-width="2"/>
+<text x="130" y="80" text-anchor="middle" font-size="20" font-weight="bold" fill="#1d4f8a">Votre ordinateur</text>
+<text x="130" y="110" text-anchor="middle" font-size="15" fill="#333">RStudio</text>
+<text x="130" y="135" text-anchor="middle" font-size="15" fill="#333">votre script R</text>
+<text x="130" y="160" text-anchor="middle" font-size="13" fill="#666">(inchangé)</text>
+<rect x="580" y="40" width="220" height="150" rx="10" fill="#eaf6ee" stroke="#2e8b57" stroke-width="2"/>
+<text x="690" y="80" text-anchor="middle" font-size="20" font-weight="bold" fill="#1f6b41">Superordinateur</text>
+<text x="690" y="110" text-anchor="middle" font-size="15" fill="#333">Fir, Nibi, Rorqual</text>
+<text x="690" y="135" text-anchor="middle" font-size="15" fill="#333">des centaines de coeurs</text>
+<text x="690" y="160" text-anchor="middle" font-size="13" fill="#666">(Alliance de recherche numérique)</text>
+<line x1="250" y1="90" x2="565" y2="90" stroke="#2f6db5" stroke-width="3"/>
+<polygon points="570,90 556,82 556,98" fill="#2f6db5"/>
+<text x="410" y="78" text-anchor="middle" font-size="15" fill="#1d4f8a">1. envoi du dossier et calcul</text>
+<line x1="570" y1="145" x2="255" y2="145" stroke="#2e8b57" stroke-width="3"/>
+<polygon points="250,145 264,137 264,153" fill="#2e8b57"/>
+<text x="410" y="173" text-anchor="middle" font-size="15" fill="#1f6b41">2. retour des résultats</text>
+<text x="410" y="215" text-anchor="middle" font-size="14" fill="#666">Un clic dans le menu Addins. Duo sur le téléphone. C'est tout.</text>
+</svg>
