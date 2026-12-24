@@ -9,7 +9,7 @@
 <text x="690" y="80" text-anchor="middle" font-size="20" font-weight="bold" fill="#1f6b41">Superordinateur</text>
 <text x="690" y="110" text-anchor="middle" font-size="15" fill="#333">Fir, Nibi, Rorqual</text>
 <text x="690" y="135" text-anchor="middle" font-size="15" fill="#333">des centaines de coeurs</text>
-<text x="690" y="160" text-anchor="middle" font-size="13" fill="#666">(Alliance de recherche numérique)</text>
+<text x="690" y="160" text-anchor="middle" font-size="13" fill="#666">(Alliance, Canada)</text>
 <line x1="250" y1="90" x2="565" y2="90" stroke="#2f6db5" stroke-width="3"/>
 <polygon points="570,90 556,82 556,98" fill="#2f6db5"/>
 <text x="410" y="78" text-anchor="middle" font-size="15" fill="#1d4f8a">1. envoi du dossier et calcul</text>
