@@ -12,7 +12,7 @@ Un calcul R qui prend des jours sur votre ordinateur peut prendre quelques heure
 
 **hpcr supprime tout cela.** Vous ouvrez votre script R dans RStudio, vous cliquez sur **Addins**, puis **HPC : exécuter ce script**. Le script part sur le superordinateur, y tourne, et ses résultats reviennent à côté de lui sur votre ordinateur. **Votre script n'est pas modifié** : il marche toujours aussi chez vous.
 
-![Votre ordinateur envoie le dossier au superordinateur, qui renvoie les résultats](man/figures/schema.svg)
+<picture><img src="man/figures/schema.svg" alt="Votre ordinateur envoie le dossier au superordinateur, qui renvoie les résultats"></picture>
 
 Ce que hpcr fait à votre place :
 
@@ -52,7 +52,7 @@ Un message sur **Rtools** peut s'afficher : ignorez-le. L'installation se termin
 
 Cliquez sur **Addins**, puis **HPC : configurer**.
 
-![Le menu Addins de RStudio et ses trois lignes HPC](man/figures/addins.svg)
+<picture><img src="man/figures/addins.svg" alt="Le menu Addins de RStudio et ses trois lignes HPC"></picture>
 
 De petites fenêtres demandent, l'une après l'autre :
 
@@ -72,12 +72,12 @@ C'est enregistré sur votre ordinateur. Pour changer plus tard, relancez **HPC :
 2. **Addins**, puis **HPC : exécuter ce script**.
 3. Trois fenêtres demandent la **durée maximale**, la **mémoire** et le **nombre de coeurs**. Les dernières valeurs sont proposées : souvent, Entrée suffit.
 
-   ![Une des petites fenêtres : la durée maximale](man/figures/fenetre.svg)
+   <picture><img src="man/figures/fenetre.svg" alt="Une des petites fenêtres : la durée maximale"></picture>
 
 4. Validez **Duo** sur votre téléphone.
 5. La Console affiche l'avancement toutes les 30 secondes. À la fin, les résultats sont dans un dossier `hpc_` daté, à côté du script :
 
-![Les résultats arrivent dans un dossier hpc_ daté, à côté du script](man/figures/resultats.svg)
+<picture><img src="man/figures/resultats.svg" alt="Les résultats arrivent dans un dossier hpc_ daté, à côté du script"></picture>
 
 ### Bon à savoir
 
